@@ -5,11 +5,13 @@
 
 [functions]
   node_bundler = "esbuild"
+  included_files = ["database/**"]
 
 [[redirects]]
   from = "/api/*"
   to = "/.netlify/functions/api/:splat"
   status = 200
+  force = true
 
 [[redirects]]
   from = "/menu"
@@ -24,4 +26,9 @@
 [[redirects]]
   from = "/admin"
   to = "/admin.html"
+  status = 200
+
+[[redirects]]
+  from = "/qr-codes"
+  to = "/qr-codes.html"
   status = 200
