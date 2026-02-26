@@ -1,0 +1,4 @@
+/api/*  /.netlify/functions/api/:splat  200
+/menu   /menu.html   200
+/scanner  /scanner.html  200
+/admin  /admin.html  200
