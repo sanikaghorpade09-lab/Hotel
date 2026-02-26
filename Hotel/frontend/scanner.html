@@ -1,0 +1,901 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Scan & Order | Hotel Delights</title>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+  <style>
+    *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+    body {
+      font-family: 'Poppins', sans-serif;
+      background: linear-gradient(135deg, #1a1a2e 0%, #16213e 50%, #0f3460 100%);
+      min-height: 100vh;
+      color: white;
+      overflow-x: hidden;
+    }
+
+    /* ─── Header ─── */
+    .sc-header {
+      padding: 16px 20px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .sc-logo {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 1.2rem;
+      font-weight: 700;
+    }
+
+    .sc-logo i {
+      color: #e67e22;
+      font-size: 1.4rem;
+    }
+
+    .sc-header-link {
+      font-size: 0.8rem;
+      color: rgba(255,255,255,0.5);
+      transition: color 0.3s;
+      text-decoration: none;
+    }
+
+    .sc-header-link:hover { color: #e67e22; }
+
+    /* ─── Hero ─── */
+    .sc-hero {
+      text-align: center;
+      padding: 10px 20px 20px;
+    }
+
+    .sc-hero h1 {
+      font-size: 1.8rem;
+      font-weight: 800;
+      margin-bottom: 6px;
+      background: linear-gradient(135deg, #e67e22, #f39c12);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+
+    .sc-hero p {
+      font-size: 0.9rem;
+      color: rgba(255,255,255,0.6);
+      max-width: 400px;
+      margin: 0 auto;
+      line-height: 1.5;
+    }
+
+    /* ─── Tab Switch ─── */
+    .sc-tabs {
+      display: flex;
+      justify-content: center;
+      gap: 0;
+      margin: 16px 20px;
+      background: rgba(255,255,255,0.08);
+      border-radius: 14px;
+      padding: 4px;
+      max-width: 400px;
+      margin-left: auto;
+      margin-right: auto;
+    }
+
+    .sc-tab {
+      flex: 1;
+      padding: 12px 16px;
+      border: none;
+      border-radius: 11px;
+      font-family: 'Poppins', sans-serif;
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: rgba(255,255,255,0.5);
+      background: transparent;
+      cursor: pointer;
+      transition: all 0.3s;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+
+    .sc-tab.active {
+      background: #e67e22;
+      color: white;
+      box-shadow: 0 4px 15px rgba(230,126,34,0.4);
+    }
+
+    .sc-tab:not(.active):hover {
+      color: rgba(255,255,255,0.8);
+    }
+
+    /* ─── Content Area ─── */
+    .sc-content {
+      max-width: 500px;
+      margin: 0 auto;
+      padding: 0 20px 30px;
+    }
+
+    .sc-panel { display: none; }
+    .sc-panel.active { display: block; }
+
+    /* ─── QR Scanner Panel ─── */
+    .scanner-wrap {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    .scanner-box {
+      position: relative;
+      width: 280px;
+      height: 280px;
+      border-radius: 20px;
+      overflow: hidden;
+      background: #000;
+      margin-bottom: 16px;
+    }
+
+    .scanner-box video {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .scanner-box canvas { display: none; }
+
+    .scan-overlay {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+    }
+
+    .scan-corner {
+      position: absolute;
+      width: 40px;
+      height: 40px;
+      border: 4px solid #e67e22;
+    }
+
+    .scan-corner.tl { top: 16px; left: 16px; border-right: none; border-bottom: none; border-radius: 8px 0 0 0; }
+    .scan-corner.tr { top: 16px; right: 16px; border-left: none; border-bottom: none; border-radius: 0 8px 0 0; }
+    .scan-corner.bl { bottom: 16px; left: 16px; border-right: none; border-top: none; border-radius: 0 0 0 8px; }
+    .scan-corner.br { bottom: 16px; right: 16px; border-left: none; border-top: none; border-radius: 0 0 8px 0; }
+
+    .scan-line {
+      position: absolute;
+      left: 20px;
+      right: 20px;
+      height: 3px;
+      background: linear-gradient(90deg, transparent, #e67e22, transparent);
+      animation: scanMove 2s ease-in-out infinite;
+      border-radius: 2px;
+    }
+
+    @keyframes scanMove {
+      0%, 100% { top: 20px; }
+      50% { top: calc(100% - 20px); }
+    }
+
+    .camera-prompt {
+      text-align: center;
+      padding: 40px 20px;
+      background: rgba(255,255,255,0.06);
+      border-radius: 20px;
+      width: 100%;
+      max-width: 320px;
+      margin-bottom: 20px;
+    }
+
+    .camera-prompt i {
+      font-size: 3.5rem;
+      color: #e67e22;
+      margin-bottom: 14px;
+      display: block;
+    }
+
+    .camera-prompt h3 {
+      font-size: 1.1rem;
+      font-weight: 600;
+      margin-bottom: 8px;
+    }
+
+    .camera-prompt p {
+      font-size: 0.85rem;
+      color: rgba(255,255,255,0.5);
+      margin-bottom: 20px;
+      line-height: 1.5;
+    }
+
+    .scanner-status {
+      text-align: center;
+      margin-bottom: 16px;
+      font-size: 0.88rem;
+      min-height: 24px;
+      font-weight: 500;
+    }
+
+    .scanner-status.scanning { color: #e67e22; }
+    .scanner-status.success { color: #27ae60; }
+    .scanner-status.error { color: #e74c3c; }
+
+    .scanner-instructions {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      width: 100%;
+      max-width: 320px;
+      margin-top: 10px;
+    }
+
+    .scanner-step {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 10px 14px;
+      background: rgba(255,255,255,0.06);
+      border-radius: 12px;
+    }
+
+    .scanner-step-num {
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      background: #e67e22;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.75rem;
+      font-weight: 700;
+      flex-shrink: 0;
+    }
+
+    .scanner-step span {
+      font-size: 0.82rem;
+      color: rgba(255,255,255,0.7);
+    }
+
+    /* ─── Table Selection Panel ─── */
+    .table-select-intro {
+      text-align: center;
+      margin-bottom: 20px;
+    }
+
+    .table-select-intro p {
+      font-size: 0.85rem;
+      color: rgba(255,255,255,0.5);
+    }
+
+    .table-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(100px, 1fr));
+      gap: 12px;
+      margin-bottom: 24px;
+    }
+
+    .table-card {
+      aspect-ratio: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      background: rgba(255,255,255,0.07);
+      border: 2px solid rgba(255,255,255,0.1);
+      border-radius: 16px;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      text-decoration: none;
+      color: white;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .table-card::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(135deg, rgba(230,126,34,0.15), transparent);
+      opacity: 0;
+      transition: opacity 0.3s;
+    }
+
+    .table-card:hover::before,
+    .table-card:active::before { opacity: 1; }
+
+    .table-card:hover {
+      border-color: #e67e22;
+      transform: scale(1.05);
+      box-shadow: 0 6px 20px rgba(230,126,34,0.25);
+    }
+
+    .table-card:active {
+      transform: scale(0.97);
+    }
+
+    .table-card-icon {
+      font-size: 1.6rem;
+      color: #e67e22;
+    }
+
+    .table-card-num {
+      font-size: 0.9rem;
+      font-weight: 700;
+    }
+
+    .table-card-label {
+      font-size: 0.65rem;
+      color: rgba(255,255,255,0.4);
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    .table-card.occupied .table-card-icon { color: #e74c3c; }
+    .table-card.occupied { border-color: rgba(231,76,60,0.3); }
+    .table-card.occupied::after {
+      content: 'Occupied';
+      position: absolute;
+      top: 6px;
+      right: 6px;
+      font-size: 0.55rem;
+      background: #e74c3c;
+      color: white;
+      padding: 2px 6px;
+      border-radius: 50px;
+      font-weight: 600;
+    }
+
+    /* ─── Manual Entry ─── */
+    .manual-section {
+      background: rgba(255,255,255,0.06);
+      border-radius: 16px;
+      padding: 20px;
+      text-align: center;
+    }
+
+    .manual-section h4 {
+      font-size: 0.9rem;
+      font-weight: 600;
+      margin-bottom: 12px;
+      color: rgba(255,255,255,0.7);
+    }
+
+    .manual-form {
+      display: flex;
+      gap: 10px;
+      max-width: 260px;
+      margin: 0 auto;
+    }
+
+    .manual-form input {
+      flex: 1;
+      padding: 14px 16px;
+      border: 2px solid rgba(255,255,255,0.15);
+      border-radius: 12px;
+      background: rgba(255,255,255,0.08);
+      color: white;
+      font-family: 'Poppins', sans-serif;
+      font-size: 1.1rem;
+      font-weight: 600;
+      text-align: center;
+      outline: none;
+      transition: all 0.3s;
+    }
+
+    .manual-form input:focus {
+      border-color: #e67e22;
+      background: rgba(255,255,255,0.12);
+      box-shadow: 0 0 15px rgba(230,126,34,0.2);
+    }
+
+    .manual-form input::placeholder { color: rgba(255,255,255,0.3); }
+
+    /* ─── Buttons ─── */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 12px 24px;
+      border: none;
+      border-radius: 12px;
+      font-family: 'Poppins', sans-serif;
+      font-size: 0.9rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.3s;
+      text-decoration: none;
+    }
+
+    .btn:hover { transform: translateY(-2px); }
+    .btn:active { transform: translateY(0); }
+
+    .btn-primary {
+      background: linear-gradient(135deg, #e67e22, #d35400);
+      color: white;
+      box-shadow: 0 4px 15px rgba(230,126,34,0.4);
+    }
+
+    .btn-primary:hover {
+      box-shadow: 0 6px 20px rgba(230,126,34,0.5);
+    }
+
+    .btn-lg { padding: 16px 32px; font-size: 1rem; }
+
+    /* ─── How it Works ─── */
+    .how-it-works {
+      margin-top: 30px;
+      text-align: center;
+    }
+
+    .how-it-works h3 {
+      font-size: 1rem;
+      font-weight: 600;
+      margin-bottom: 16px;
+      color: rgba(255,255,255,0.6);
+    }
+
+    .steps-row {
+      display: flex;
+      gap: 12px;
+      justify-content: center;
+      flex-wrap: wrap;
+    }
+
+    .step-card {
+      flex: 1;
+      min-width: 120px;
+      max-width: 160px;
+      padding: 16px 12px;
+      background: rgba(255,255,255,0.06);
+      border-radius: 14px;
+      text-align: center;
+    }
+
+    .step-card i {
+      font-size: 1.5rem;
+      color: #e67e22;
+      margin-bottom: 8px;
+      display: block;
+    }
+
+    .step-card h4 {
+      font-size: 0.8rem;
+      font-weight: 600;
+      margin-bottom: 4px;
+    }
+
+    .step-card p {
+      font-size: 0.7rem;
+      color: rgba(255,255,255,0.4);
+      line-height: 1.4;
+    }
+
+    .step-arrow {
+      display: flex;
+      align-items: center;
+      color: rgba(255,255,255,0.2);
+      font-size: 1.2rem;
+    }
+
+    /* ─── Footer ─── */
+    .sc-footer {
+      text-align: center;
+      padding: 20px;
+      color: rgba(255,255,255,0.3);
+      font-size: 0.75rem;
+    }
+
+    .sc-footer a {
+      color: rgba(255,255,255,0.5);
+      text-decoration: none;
+      transition: color 0.3s;
+    }
+
+    .sc-footer a:hover { color: #e67e22; }
+
+    /* ─── Redirect Overlay ─── */
+    .redirect-overlay {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0.85);
+      backdrop-filter: blur(10px);
+      z-index: 100;
+      align-items: center;
+      justify-content: center;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .redirect-overlay.active { display: flex; }
+
+    .redirect-icon {
+      width: 80px;
+      height: 80px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #27ae60, #2ecc71);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 2.2rem;
+      color: white;
+      animation: popIn 0.5s ease;
+    }
+
+    @keyframes popIn {
+      0% { transform: scale(0); }
+      60% { transform: scale(1.2); }
+      100% { transform: scale(1); }
+    }
+
+    .redirect-text {
+      font-size: 1.3rem;
+      font-weight: 700;
+    }
+
+    .redirect-sub {
+      font-size: 0.9rem;
+      color: rgba(255,255,255,0.6);
+    }
+
+    .redirect-loader {
+      width: 40px;
+      height: 40px;
+      border: 3px solid rgba(255,255,255,0.2);
+      border-top: 3px solid #e67e22;
+      border-radius: 50%;
+      animation: spin 0.8s linear infinite;
+      margin-top: 8px;
+    }
+
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+
+    /* ─── Loading ─── */
+    .tables-loading {
+      text-align: center;
+      padding: 40px;
+      color: rgba(255,255,255,0.5);
+    }
+
+    .tables-loading i {
+      font-size: 2rem;
+      color: #e67e22;
+      margin-bottom: 12px;
+      display: block;
+    }
+
+    /* ─── Responsive ─── */
+    @media (max-width: 400px) {
+      .sc-hero h1 { font-size: 1.5rem; }
+      .table-grid { grid-template-columns: repeat(3, 1fr); gap: 10px; }
+      .scanner-box { width: 260px; height: 260px; }
+      .step-arrow { display: none; }
+      .steps-row { gap: 8px; }
+    }
+
+    @media (min-width: 401px) and (max-width: 600px) {
+      .table-grid { grid-template-columns: repeat(4, 1fr); }
+    }
+
+    @media (min-width: 601px) {
+      .table-grid { grid-template-columns: repeat(5, 1fr); }
+    }
+  </style>
+</head>
+<body>
+  <!-- Header -->
+  <header class="sc-header">
+    <div class="sc-logo">
+      <i class="fas fa-utensils"></i>
+      <span>Hotel Delights</span>
+    </div>
+    <a href="/" class="sc-header-link"><i class="fas fa-home"></i> Home</a>
+  </header>
+
+  <!-- Hero -->
+  <section class="sc-hero">
+    <h1>Scan & Order</h1>
+    <p>Scan the QR code on your table or select your table below to start ordering</p>
+  </section>
+
+  <!-- Tab Switch -->
+  <div class="sc-tabs">
+    <button class="sc-tab active" onclick="switchTab('scanner')" id="tabScanner">
+      <i class="fas fa-camera"></i> Scan QR
+    </button>
+    <button class="sc-tab" onclick="switchTab('tables')" id="tabTables">
+      <i class="fas fa-border-all"></i> Select Table
+    </button>
+  </div>
+
+  <!-- Content -->
+  <div class="sc-content">
+
+    <!-- ═══ Scanner Panel ═══ -->
+    <div class="sc-panel active" id="panelScanner">
+      <div class="scanner-wrap">
+
+        <!-- Camera Prompt (shown first) -->
+        <div id="cameraPrompt" class="camera-prompt">
+          <i class="fas fa-camera"></i>
+          <h3>Open Camera</h3>
+          <p>We'll use your camera to scan the QR code placed on your table</p>
+          <button class="btn btn-primary btn-lg" onclick="startScanner()">
+            <i class="fas fa-camera"></i> Start Scanning
+          </button>
+        </div>
+
+        <!-- Scanner Video (hidden initially) -->
+        <div class="scanner-box" id="scannerBox" style="display: none;">
+          <video id="scannerVideo" playsinline autoplay></video>
+          <canvas id="scannerCanvas"></canvas>
+          <div class="scan-overlay">
+            <div class="scan-corner tl"></div>
+            <div class="scan-corner tr"></div>
+            <div class="scan-corner bl"></div>
+            <div class="scan-corner br"></div>
+            <div class="scan-line"></div>
+          </div>
+        </div>
+
+        <div class="scanner-status" id="scannerStatus"></div>
+
+        <!-- Steps -->
+        <div class="scanner-instructions">
+          <div class="scanner-step">
+            <div class="scanner-step-num">1</div>
+            <span>Look for the QR code card on your table</span>
+          </div>
+          <div class="scanner-step">
+            <div class="scanner-step-num">2</div>
+            <span>Point your camera at the QR code</span>
+          </div>
+          <div class="scanner-step">
+            <div class="scanner-step-num">3</div>
+            <span>Menu opens automatically with your table</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ═══ Table Selection Panel ═══ -->
+    <div class="sc-panel" id="panelTables">
+      <div class="table-select-intro">
+        <p><i class="fas fa-hand-pointer"></i> Tap your table number to open the menu</p>
+      </div>
+
+      <div id="tableGridContainer">
+        <div class="tables-loading">
+          <i class="fas fa-spinner fa-spin"></i>
+          <p>Loading tables...</p>
+        </div>
+      </div>
+
+      <!-- Manual Entry -->
+      <div class="manual-section">
+        <h4><i class="fas fa-keyboard"></i> Enter Table Number</h4>
+        <div class="manual-form">
+          <input type="number" id="manualTable" placeholder="Table #" min="1" max="100">
+          <button class="btn btn-primary" onclick="goToTable()">
+            <i class="fas fa-arrow-right"></i> Go
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- How it Works -->
+    <div class="how-it-works">
+      <h3>How it Works</h3>
+      <div class="steps-row">
+        <div class="step-card">
+          <i class="fas fa-qrcode"></i>
+          <h4>Scan QR</h4>
+          <p>Scan the QR code on your table</p>
+        </div>
+        <div class="step-arrow"><i class="fas fa-chevron-right"></i></div>
+        <div class="step-card">
+          <i class="fas fa-clipboard-list"></i>
+          <h4>Choose</h4>
+          <p>Browse menu & add to cart</p>
+        </div>
+        <div class="step-arrow"><i class="fas fa-chevron-right"></i></div>
+        <div class="step-card">
+          <i class="fas fa-bell-concierge"></i>
+          <h4>Order</h4>
+          <p>Place order & we'll serve you</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Footer -->
+  <footer class="sc-footer">
+    <p>&copy; 2026 Hotel Delights &middot; <a href="/admin">Admin</a></p>
+  </footer>
+
+  <!-- Redirect Overlay -->
+  <div class="redirect-overlay" id="redirectOverlay">
+    <div class="redirect-icon"><i class="fas fa-check"></i></div>
+    <div class="redirect-text" id="redirectText">Table 1 Selected!</div>
+    <div class="redirect-sub">Opening menu...</div>
+    <div class="redirect-loader"></div>
+  </div>
+
+  <!-- jsQR library -->
+  <script src="https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.min.js"></script>
+
+  <script>
+    // ─── State ───
+    let video = null;
+    let canvas = null;
+    let ctx = null;
+    let scanning = false;
+    let stream = null;
+
+    // ─── Tab Switching ───
+    function switchTab(tab) {
+      document.getElementById('tabScanner').classList.toggle('active', tab === 'scanner');
+      document.getElementById('tabTables').classList.toggle('active', tab === 'tables');
+      document.getElementById('panelScanner').classList.toggle('active', tab === 'scanner');
+      document.getElementById('panelTables').classList.toggle('active', tab === 'tables');
+
+      if (tab === 'tables') {
+        loadTableGrid();
+      }
+    }
+
+    // ─── Load Tables from API ───
+    async function loadTableGrid() {
+      const container = document.getElementById('tableGridContainer');
+
+      try {
+        const res = await fetch('/api/tables?count=10');
+        const data = await res.json();
+        renderTableGrid(data.tables);
+      } catch (err) {
+        // Fallback: show 10 generic tables
+        const tables = [];
+        for (let i = 1; i <= 10; i++) {
+          tables.push({ tableNo: i, status: 'free' });
+        }
+        renderTableGrid(tables);
+      }
+    }
+
+    function renderTableGrid(tables) {
+      const container = document.getElementById('tableGridContainer');
+
+      container.innerHTML = '<div class="table-grid">' + tables.map(t => {
+        const isOccupied = t.status === 'active' || t.status === 'unpaid';
+        return `
+          <a href="/menu?table=${t.tableNo}" class="table-card ${isOccupied ? 'occupied' : ''}" onclick="goToTableAnimated(event, ${t.tableNo})">
+            <span class="table-card-icon"><i class="fas fa-chair"></i></span>
+            <span class="table-card-num">${t.tableNo}</span>
+            <span class="table-card-label">Table</span>
+          </a>
+        `;
+      }).join('') + '</div>';
+    }
+
+    // ─── Navigate to Table ───
+    function goToTableAnimated(event, tableNo) {
+      event.preventDefault();
+      showRedirect(tableNo);
+    }
+
+    function goToTable() {
+      const tableNo = document.getElementById('manualTable').value;
+      if (!tableNo || tableNo < 1) {
+        document.getElementById('manualTable').style.borderColor = '#e74c3c';
+        setTimeout(() => {
+          document.getElementById('manualTable').style.borderColor = 'rgba(255,255,255,0.15)';
+        }, 1500);
+        return;
+      }
+      showRedirect(parseInt(tableNo));
+    }
+
+    function showRedirect(tableNo) {
+      const overlay = document.getElementById('redirectOverlay');
+      document.getElementById('redirectText').textContent = `Table ${tableNo} Selected!`;
+      overlay.classList.add('active');
+
+      setTimeout(() => {
+        window.location.href = `/menu?table=${tableNo}`;
+      }, 1200);
+    }
+
+    // ─── QR Scanner ───
+    function setStatus(text, type = 'scanning') {
+      const el = document.getElementById('scannerStatus');
+      el.textContent = text;
+      el.className = 'scanner-status ' + type;
+    }
+
+    async function startScanner() {
+      video = document.getElementById('scannerVideo');
+      canvas = document.getElementById('scannerCanvas');
+      ctx = canvas.getContext('2d', { willReadFrequently: true });
+
+      try {
+        stream = await navigator.mediaDevices.getUserMedia({
+          video: { facingMode: 'environment', width: { ideal: 640 }, height: { ideal: 640 } }
+        });
+
+        video.srcObject = stream;
+        await video.play();
+
+        document.getElementById('cameraPrompt').style.display = 'none';
+        document.getElementById('scannerBox').style.display = 'block';
+
+        setStatus('Scanning... point at QR code', 'scanning');
+        scanning = true;
+        requestAnimationFrame(scanFrame);
+
+      } catch (err) {
+        console.error('Camera error:', err);
+        if (err.name === 'NotAllowedError') {
+          setStatus('Camera permission denied. Use "Select Table" tab instead.', 'error');
+        } else {
+          setStatus('Camera not available. Use "Select Table" tab instead.', 'error');
+        }
+      }
+    }
+
+    function scanFrame() {
+      if (!scanning || !video || video.readyState !== video.HAVE_ENOUGH_DATA) {
+        if (scanning) requestAnimationFrame(scanFrame);
+        return;
+      }
+
+      canvas.width = video.videoWidth;
+      canvas.height = video.videoHeight;
+      ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
+
+      const imageData = ctx.getImageData(0, 0, canvas.width, canvas.height);
+      const code = jsQR(imageData.data, imageData.width, imageData.height, {
+        inversionAttempts: 'dontInvert'
+      });
+
+      if (code && code.data) {
+        const match = code.data.match(/\/menu\?table=(\d+)/);
+        if (match) {
+          scanning = false;
+          const tableNo = parseInt(match[1]);
+
+          // Stop camera
+          if (stream) stream.getTracks().forEach(t => t.stop());
+
+          setStatus('✅ Table ' + tableNo + ' detected!', 'success');
+          showRedirect(tableNo);
+          return;
+        } else {
+          setStatus('QR code found but not a valid table code.', 'error');
+        }
+      }
+
+      requestAnimationFrame(scanFrame);
+    }
+
+    // ─── Enter key on manual input ───
+    document.getElementById('manualTable').addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') goToTable();
+    });
+
+    // ─── Cleanup ───
+    window.addEventListener('beforeunload', () => {
+      scanning = false;
+      if (stream) stream.getTracks().forEach(t => t.stop());
+    });
+
+    // ─── Preload tables in background ───
+    setTimeout(() => loadTableGrid(), 500);
+  </script>
+</body>
+</html>

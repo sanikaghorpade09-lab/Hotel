@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Welcome | Hotel Ordering System</title>
+  <link rel="stylesheet" href="/css/style.css">
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+</head>
+<body class="landing-page">
+  <!-- Header -->
+  <header class="landing-header">
+    <div class="logo">
+      <i class="fas fa-utensils"></i>
+      <span>Hotel Delights</span>
+    </div>
+  </header>
+
+  <!-- Hero Section -->
+  <section class="hero">
+    <div class="hero-content">
+      <h1>Welcome to <span class="highlight">Hotel Delights</span></h1>
+      <p class="tagline">Scan the QR code on your table to explore our menu and place your order instantly!</p>
+      
+      <div class="hero-cards">
+        <div class="hero-card">
+          <div class="card-icon"><i class="fas fa-qrcode"></i></div>
+          <h3>Scan QR Code</h3>
+          <p>Scan the QR code placed on your table to open the digital menu</p>
+        </div>
+        <div class="hero-card">
+          <div class="card-icon"><i class="fas fa-clipboard-list"></i></div>
+          <h3>Choose Dishes</h3>
+          <p>Browse our menu categories and select your favorite dishes</p>
+        </div>
+        <div class="hero-card">
+          <div class="card-icon"><i class="fas fa-bell-concierge"></i></div>
+          <h3>Place Order</h3>
+          <p>Confirm your order and we'll prepare it fresh for you</p>
+        </div>
+      </div>
+
+      <div class="hero-buttons">
+        <a href="/scanner" class="btn btn-primary btn-lg">
+          <i class="fas fa-qrcode"></i> Scan & Order
+        </a>
+        <a href="/scanner" class="btn btn-outline btn-lg" onclick="event.preventDefault(); window.location.href='/scanner#tables';">
+          <i class="fas fa-border-all"></i> Select Table
+        </a>
+        <a href="/admin" class="btn btn-outline btn-lg">
+          <i class="fas fa-lock"></i> Admin Panel
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <!-- Footer -->
+  <footer class="landing-footer">
+    <p>&copy; 2026 Hotel Delights. All rights reserved.</p>
+  </footer>
+</body>
+</html>

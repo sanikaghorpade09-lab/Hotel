@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Menu | Hotel Delights</title>
+  <link rel="stylesheet" href="/css/style.css">
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+</head>
+<body class="menu-page">
+  <!-- Header -->
+  <header class="menu-header">
+    <div class="header-left">
+      <div class="logo">
+        <i class="fas fa-utensils"></i>
+        <span>Hotel Delights</span>
+      </div>
+    </div>
+    <div class="header-right">
+      <div class="table-badge">
+        <i class="fas fa-chair"></i>
+        <span id="tableNumber">-</span>
+      </div>
+      <button class="btn btn-cart" id="cartBtn" onclick="toggleCart()">
+        <i class="fas fa-shopping-cart"></i>
+        <span class="cart-count" id="cartCount">0</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- Category Filter -->
+  <nav class="category-nav">
+    <div class="category-tabs" id="categoryTabs">
+      <button class="cat-tab active" data-category="all">
+        <i class="fas fa-th-large"></i> All
+      </button>
+    </div>
+  </nav>
+
+  <!-- Menu Grid -->
+  <main class="menu-container">
+    <div class="search-bar">
+      <i class="fas fa-search"></i>
+      <input type="text" id="searchInput" placeholder="Search dishes..." oninput="filterMenu()">
+    </div>
+
+    <div class="menu-grid" id="menuGrid">
+      <!-- Menu items load here dynamically -->
+    </div>
+
+    <div class="empty-state" id="emptyState" style="display: none;">
+      <i class="fas fa-search"></i>
+      <p>No dishes found</p>
+    </div>
+  </main>
+
+  <!-- Cart Sidebar -->
+  <div class="cart-overlay" id="cartOverlay" onclick="toggleCart()"></div>
+  <aside class="cart-sidebar" id="cartSidebar">
+    <div class="cart-header">
+      <h2><i class="fas fa-shopping-cart"></i> Your Order</h2>
+      <button class="btn-close" onclick="toggleCart()"><i class="fas fa-times"></i></button>
+    </div>
+
+    <div class="cart-body" id="cartBody">
+      <div class="cart-empty" id="cartEmpty">
+        <i class="fas fa-cart-plus"></i>
+        <p>Your cart is empty</p>
+        <span>Add dishes from the menu</span>
+      </div>
+      <div class="cart-items" id="cartItems"></div>
+    </div>
+
+    <div class="cart-footer" id="cartFooter" style="display: none;">
+      <div class="cart-name-input">
+        <input type="text" id="customerName" placeholder="Your name (optional)">
+      </div>
+      <div class="cart-payment-select">
+        <label class="pay-radio"><input type="radio" name="payMethod" value="upi" checked> <i class="fas fa-mobile-screen-button"></i> UPI</label>
+        <label class="pay-radio"><input type="radio" name="payMethod" value="cash"> <i class="fas fa-money-bill-wave"></i> Cash</label>
+      </div>
+      <div class="cart-total">
+        <span>Total</span>
+        <span id="cartTotal">₹0</span>
+      </div>
+      <button class="btn btn-primary btn-block" id="placeOrderBtn" onclick="placeOrder()">
+        <i class="fas fa-check-circle"></i> Place Order
+      </button>
+    </div>
+  </aside>
+
+  <!-- My Orders Floating Button -->
+  <button class="my-orders-fab" id="myOrdersFab" onclick="toggleMyOrders()">
+    <i class="fas fa-receipt"></i>
+    <span>My Orders</span>
+  </button>
+
+  <!-- My Orders Panel -->
+  <div class="my-orders-overlay" id="myOrdersOverlay" onclick="toggleMyOrders()"></div>
+  <div class="my-orders-panel" id="myOrdersPanel">
+    <div class="my-orders-header">
+      <h2><i class="fas fa-receipt"></i> My Orders</h2>
+      <button class="btn-close" onclick="toggleMyOrders()"><i class="fas fa-times"></i></button>
+    </div>
+    <div class="my-orders-body" id="myOrdersBody">
+      <div class="my-orders-empty" id="myOrdersEmpty">
+        <i class="fas fa-clipboard-list"></i>
+        <p>No orders yet</p>
+        <span>Place an order from the menu</span>
+      </div>
+      <div class="my-orders-list" id="myOrdersList"></div>
+    </div>
+  </div>
+
+  <!-- Thank You / Payment Screen -->
+  <div class="thankyou-screen" id="thankYouScreen" style="display: none;">
+    <div class="ty-content">
+      <div class="ty-header">
+        <div class="ty-check"><i class="fas fa-check-circle"></i></div>
+        <h2>Thank You!</h2>
+        <p>Your order has been placed successfully</p>
+      </div>
+
+      <div class="ty-order-summary">
+        <div class="ty-order-id">Order: <strong id="tyOrderId"></strong></div>
+        <div class="ty-items" id="tyOrderItems"></div>
+        <div class="ty-total">Total: <strong id="tyOrderTotal">₹0</strong></div>
+      </div>
+
+      <div class="ty-payment-section">
+        <h3><i class="fas fa-wallet"></i> Complete Payment</h3>
+
+        <div class="ty-upi-box">
+          <p class="ty-scan-label"><i class="fas fa-qrcode"></i> Scan QR to Pay</p>
+          <div class="ty-qr-frame">
+            <img id="tyUpiQr" src="" alt="UPI QR Code">
+          </div>
+          <div class="ty-pay-amount">Pay <span id="tyPayAmount">₹0</span></div>
+        </div>
+
+        <div class="ty-upi-apps">
+          <p>Or pay using</p>
+          <div class="ty-app-buttons">
+            <a class="ty-app-btn" id="tyGpayLink" href="#">
+              <img src="https://upload.wikimedia.org/wikipedia/commons/thumb/f/f2/Google_Pay_Logo.svg/512px-Google_Pay_Logo.svg.png" alt="GPay">
+              <span>GPay</span>
+            </a>
+            <a class="ty-app-btn" id="tyPhonepeLink" href="#">
+              <img src="https://upload.wikimedia.org/wikipedia/commons/thumb/7/71/PhonePe_Logo.svg/512px-PhonePe_Logo.svg.png" alt="PhonePe">
+              <span>PhonePe</span>
+            </a>
+          </div>
+        </div>
+
+        <div class="ty-upi-id-box">
+          <p>Or pay to UPI ID</p>
+          <div class="ty-upi-id-row">
+            <span class="ty-upi-id" id="tyUpiId">loading...</span>
+            <button class="ty-copy-btn" onclick="copyTyUpiId()"><i class="fas fa-copy"></i> Copy</button>
+          </div>
+        </div>
+
+        <div class="ty-cash-option">
+          <i class="fas fa-money-bill-wave"></i>
+          <span>Or pay cash at the counter</span>
+        </div>
+      </div>
+
+      <div class="ty-note">
+        <i class="fas fa-info-circle"></i>
+        Your order will be confirmed once payment is verified by staff.
+      </div>
+
+      <button class="btn btn-primary btn-block btn-lg" onclick="closeThankYou()">
+        <i class="fas fa-utensils"></i> Back to Menu
+      </button>
+    </div>
+  </div>
+
+  <script src="/js/menu.js"></script>
+</body>
+</html>

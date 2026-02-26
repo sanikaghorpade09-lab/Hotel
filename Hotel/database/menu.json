@@ -1,0 +1,92 @@
+[
+  {
+    "id": "1",
+    "name": "Butter Chicken",
+    "category": "Main Course",
+    "price": 312,
+    "description": "Creamy tomato-based chicken curry with rich spices",
+    "image": "🍛",
+    "available": true,
+    "createdAt": "2026-02-24T10:00:00.000Z"
+  },
+  {
+    "id": "2",
+    "name": "Paneer Tikka",
+    "category": "Main Course",
+    "price": 140,
+    "description": "Grilled cottage cheese marinated in spicy yogurt",
+    "image": "🧀",
+    "available": true,
+    "createdAt": "2026-02-24T10:00:00.000Z"
+  },
+  {
+    "id": "3",
+    "name": "Veg Biryani",
+    "category": "Main Course",
+    "price": 250,
+    "description": "Fragrant basmati rice cooked with mixed vegetables and spices",
+    "image": "🍚",
+    "available": true,
+    "createdAt": "2026-02-24T10:00:00.000Z"
+  },
+  {
+    "id": "4",
+    "name": "Garlic Naan",
+    "category": "Breads",
+    "price": 60,
+    "description": "Soft naan bread topped with garlic and butter",
+    "image": "🫓",
+    "available": true,
+    "createdAt": "2026-02-24T10:00:00.000Z"
+  },
+  {
+    "id": "5",
+    "name": "Gulab Jamun",
+    "category": "Desserts",
+    "price": 120,
+    "description": "Deep-fried milk dumplings soaked in sugar syrup",
+    "image": "🍩",
+    "available": true,
+    "createdAt": "2026-02-24T10:00:00.000Z"
+  },
+  {
+    "id": "6",
+    "name": "Masala Chai",
+    "category": "Beverages",
+    "price": 50,
+    "description": "Traditional Indian spiced tea with milk",
+    "image": "🍵",
+    "available": true,
+    "createdAt": "2026-02-24T10:00:00.000Z"
+  },
+  {
+    "id": "7",
+    "name": "Mango Lassi",
+    "category": "Beverages",
+    "price": 90,
+    "description": "Refreshing yogurt-based mango smoothie",
+    "image": "🥭",
+    "available": true,
+    "createdAt": "2026-02-24T10:00:00.000Z"
+  },
+  {
+    "id": "8",
+    "name": "Chicken Biryani",
+    "category": "Main Course",
+    "price": 300,
+    "description": "Aromatic basmati rice layered with spiced chicken",
+    "image": "🍗",
+    "available": true,
+    "createdAt": "2026-02-24T10:00:00.000Z"
+  },
+  {
+    "id": "1771943832315",
+    "name": "Rice",
+    "category": "Rice",
+    "price": 50,
+    "description": "simple rice",
+    "image": "",
+    "available": true,
+    "createdAt": "2026-02-24T14:37:12.315Z"
+  }
+]

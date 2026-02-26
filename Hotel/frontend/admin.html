@@ -1,0 +1,729 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Admin Panel | Hotel Delights</title>
+  <link rel="stylesheet" href="/css/style.css">
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+</head>
+<body class="admin-page">
+  <!-- Login Overlay -->
+  <div id="loginOverlay" class="login-overlay" style="display:flex;">
+    <div class="login-card">
+      <div class="login-logo"><i class="fas fa-utensils"></i></div>
+      <h2>Hotel Delights</h2>
+      <p class="login-subtitle">Admin Panel</p>
+      <form onsubmit="handleLogin(event)">
+        <div class="form-group">
+          <label for="loginUsername">Username</label>
+          <input type="text" id="loginUsername" required autofocus placeholder="Enter username">
+        </div>
+        <div class="form-group">
+          <label for="loginPassword">Password</label>
+          <input type="password" id="loginPassword" required placeholder="Enter password">
+        </div>
+        <p class="login-error" id="loginError"></p>
+        <button type="submit" class="btn btn-primary btn-block" id="loginBtn">
+          <i class="fas fa-sign-in-alt"></i> Login
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Sidebar -->
+  <aside class="admin-sidebar" id="adminSidebar">
+    <div class="sidebar-logo">
+      <i class="fas fa-utensils"></i>
+      <span>Hotel Delights</span>
+    </div>
+    <nav class="sidebar-nav">
+      <a href="#" class="nav-item active" data-section="dashboard" onclick="switchSection('dashboard')">
+        <i class="fas fa-chart-line"></i>
+        <span>Dashboard</span>
+      </a>
+      <a href="#" class="nav-item" data-section="orders" onclick="switchSection('orders')">
+        <i class="fas fa-receipt"></i>
+        <span>Orders</span>
+        <span class="badge" id="pendingBadge">0</span>
+      </a>
+      <a href="#" class="nav-item" data-section="menu" onclick="switchSection('menu')">
+        <i class="fas fa-book-open"></i>
+        <span>Menu Management</span>
+      </a>
+      <a href="#" class="nav-item" data-section="tableManagement" onclick="switchSection('tableManagement')">
+        <i class="fas fa-chair"></i>
+        <span>Table Management</span>
+      </a>
+      <a href="#" class="nav-item" data-section="qrcodes" onclick="switchSection('qrcodes')">
+        <i class="fas fa-qrcode"></i>
+        <span>QR Codes</span>
+      </a>
+      <a href="#" class="nav-item" data-section="tables" onclick="switchSection('tables')">
+        <i class="fas fa-border-all"></i>
+        <span>Table Scanner</span>
+      </a>
+      <a href="#" class="nav-item" data-section="bills" onclick="switchSection('bills')">
+        <i class="fas fa-file-invoice-dollar"></i>
+        <span>Pending Bills</span>
+        <span class="badge badge-green" id="pendingBillsBadge">0</span>
+      </a>
+      <a href="#" class="nav-item" data-section="history" onclick="switchSection('history')">
+        <i class="fas fa-clock-rotate-left"></i>
+        <span>Order History</span>
+      </a>
+      <a href="#" class="nav-item" data-section="settings" onclick="switchSection('settings')">
+        <i class="fas fa-gear"></i>
+        <span>UPI Settings</span>
+      </a>
+    </nav>
+    <div class="sidebar-footer">
+      <a href="/" class="nav-item">
+        <i class="fas fa-globe"></i>
+        <span>View Website</span>
+      </a>
+      <a href="#" class="nav-item" onclick="logout()">
+        <i class="fas fa-sign-out-alt"></i>
+        <span>Logout</span>
+      </a>
+    </div>
+  </aside>
+
+  <!-- Mobile Top Bar -->
+  <header class="admin-topbar">
+    <button class="btn-menu" onclick="toggleSidebar()">
+      <i class="fas fa-bars"></i>
+    </button>
+    <h1 id="pageTitle">Orders</h1>
+    <div class="topbar-right">
+      <span class="live-dot"></span> Live
+    </div>
+  </header>
+
+  <!-- Main Content Area -->
+  <main class="admin-main">
+    <!-- ═══════════════════════════════════════ -->
+    <!--  DASHBOARD SECTION (Owner Overview)      -->
+    <!-- ═══════════════════════════════════════ -->
+    <section class="admin-section" id="dashboardSection">
+      <div class="section-header">
+        <h2><i class="fas fa-chart-line"></i> Owner Dashboard</h2>
+        <div class="header-actions">
+          <span class="dash-date" id="dashDate"></span>
+          <button class="btn btn-sm btn-outline" onclick="loadDashboard()">
+            <i class="fas fa-refresh"></i> Refresh
+          </button>
+        </div>
+      </div>
+
+      <!-- Dashboard Stats Cards -->
+      <div class="dash-stats-grid">
+        <div class="dash-stat-card dash-revenue">
+          <div class="dash-stat-icon"><i class="fas fa-indian-rupee-sign"></i></div>
+          <div class="dash-stat-body">
+            <span class="dash-stat-value" id="dashRevenue">₹0</span>
+            <span class="dash-stat-label">Today's Revenue</span>
+          </div>
+        </div>
+        <div class="dash-stat-card dash-orders">
+          <div class="dash-stat-icon"><i class="fas fa-receipt"></i></div>
+          <div class="dash-stat-body">
+            <span class="dash-stat-value" id="dashTotalOrders">0</span>
+            <span class="dash-stat-label">Total Orders Today</span>
+          </div>
+        </div>
+        <div class="dash-stat-card dash-active">
+          <div class="dash-stat-icon"><i class="fas fa-fire"></i></div>
+          <div class="dash-stat-body">
+            <span class="dash-stat-value" id="dashActiveOrders">0</span>
+            <span class="dash-stat-label">Active Orders</span>
+          </div>
+        </div>
+        <div class="dash-stat-card dash-items">
+          <div class="dash-stat-icon"><i class="fas fa-utensils"></i></div>
+          <div class="dash-stat-body">
+            <span class="dash-stat-value" id="dashMenuItems">0</span>
+            <span class="dash-stat-label">Menu Items</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Two-column layout: Table Map + Recent Orders -->
+      <div class="dash-grid-2col">
+        <!-- Table-wise Orders -->
+        <div class="dash-panel">
+          <div class="dash-panel-header">
+            <h3><i class="fas fa-chair"></i> Table-wise Orders</h3>
+          </div>
+          <div class="dash-panel-body" id="dashTableMap">
+            <p class="text-muted">Loading...</p>
+          </div>
+        </div>
+
+        <!-- Recent Orders -->
+        <div class="dash-panel">
+          <div class="dash-panel-header">
+            <h3><i class="fas fa-clock-rotate-left"></i> Recent Orders</h3>
+            <a href="#" class="dash-link" onclick="switchSection('orders'); return false;">View All</a>
+          </div>
+          <div class="dash-panel-body" id="dashRecentOrders">
+            <p class="text-muted">Loading...</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Popular Dishes -->
+      <div class="dash-panel dash-full-width">
+        <div class="dash-panel-header">
+          <h3><i class="fas fa-star"></i> Most Ordered Dishes</h3>
+        </div>
+        <div class="dash-panel-body" id="dashPopularDishes">
+          <p class="text-muted">Loading...</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ═══════════════════════════════════════ -->
+    <!--  ORDERS SECTION                         -->
+    <!-- ═══════════════════════════════════════ -->
+    <section class="admin-section" id="ordersSection" style="display: none;">
+      <div class="section-header">
+        <h2><i class="fas fa-receipt"></i> Live Orders</h2>
+        <div class="header-actions">
+          <select id="orderFilter" onchange="filterOrders()">
+            <option value="all">All Orders</option>
+            <option value="pending_payment">Awaiting Payment</option>
+            <option value="confirmed">Confirmed</option>
+            <option value="preparing">Preparing</option>
+            <option value="ready">Ready</option>
+            <option value="completed">Completed</option>
+            <option value="cancelled">Cancelled</option>
+          </select>
+          <button class="btn btn-sm btn-outline" onclick="loadOrders()">
+            <i class="fas fa-refresh"></i> Refresh
+          </button>
+        </div>
+      </div>
+
+      <!-- Order Stats -->
+      <div class="stats-row">
+        <div class="stat-card stat-pending">
+          <div class="stat-icon"><i class="fas fa-hourglass-half"></i></div>
+          <div class="stat-info">
+            <span class="stat-value" id="statPendingPayment">0</span>
+            <span class="stat-label">Awaiting Payment</span>
+          </div>
+        </div>
+        <div class="stat-card stat-confirmed">
+          <div class="stat-icon"><i class="fas fa-check-circle"></i></div>
+          <div class="stat-info">
+            <span class="stat-value" id="statConfirmed">0</span>
+            <span class="stat-label">Confirmed</span>
+          </div>
+        </div>
+        <div class="stat-card stat-preparing">
+          <div class="stat-icon"><i class="fas fa-fire-burner"></i></div>
+          <div class="stat-info">
+            <span class="stat-value" id="statPreparing">0</span>
+            <span class="stat-label">Preparing</span>
+          </div>
+        </div>
+        <div class="stat-card stat-ready">
+          <div class="stat-icon"><i class="fas fa-bell"></i></div>
+          <div class="stat-info">
+            <span class="stat-value" id="statReady">0</span>
+            <span class="stat-label">Ready</span>
+          </div>
+        </div>
+        <div class="stat-card stat-completed">
+          <div class="stat-icon"><i class="fas fa-check-double"></i></div>
+          <div class="stat-info">
+            <span class="stat-value" id="statCompleted">0</span>
+            <span class="stat-label">Completed</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Orders List -->
+      <div class="orders-list" id="ordersList">
+        <div class="loading"><i class="fas fa-spinner fa-spin"></i> Loading orders...</div>
+      </div>
+
+      <div class="empty-state" id="ordersEmpty" style="display: none;">
+        <i class="fas fa-inbox"></i>
+        <p>No orders yet</p>
+        <span>Orders will appear here when customers place them</span>
+      </div>
+    </section>
+
+    <!-- ═══════════════════════════════════════ -->
+    <!--  MENU MANAGEMENT SECTION                -->
+    <!-- ═══════════════════════════════════════ -->
+    <section class="admin-section" id="menuSection" style="display: none;">
+      <div class="section-header">
+        <h2><i class="fas fa-book-open"></i> Menu Management</h2>
+        <button class="btn btn-primary" onclick="openMenuModal()">
+          <i class="fas fa-plus"></i> Add New Dish
+        </button>
+      </div>
+
+      <!-- Menu Items Table -->
+      <div class="table-container">
+        <table class="data-table" id="menuTable">
+          <thead>
+            <tr>
+              <th>Dish</th>
+              <th>Category</th>
+              <th>Price</th>
+              <th>Status</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody id="menuTableBody">
+            <!-- Dynamic rows -->
+          </tbody>
+        </table>
+      </div>
+
+      <div class="empty-state" id="menuEmpty" style="display: none;">
+        <i class="fas fa-book"></i>
+        <p>No menu items</p>
+        <span>Click "Add New Dish" to add your first item</span>
+      </div>
+    </section>
+
+    <!-- ═══════════════════════════════════════ -->
+    <!--  QR CODES SECTION                       -->
+    <!-- ═══════════════════════════════════════ -->
+    <section class="admin-section" id="qrcodesSection" style="display: none;">
+      <div class="section-header">
+        <h2><i class="fas fa-qrcode"></i> Table QR Codes</h2>
+        <div class="header-actions">
+          <button class="btn btn-primary" onclick="generateQRCodes()">
+            <i class="fas fa-qrcode"></i> Generate QR Codes
+          </button>
+          <button class="btn btn-outline" onclick="printQRCodes()">
+            <i class="fas fa-print"></i> Print All
+          </button>
+        </div>
+      </div>
+
+      <!-- Instructions -->
+      <div class="qr-info-box">
+        <div class="qr-info-icon"><i class="fas fa-info-circle"></i></div>
+        <div class="qr-info-text">
+          <strong>How it works:</strong> Generate QR codes below, then print &amp; place each one on its table. 
+          When a customer scans with their phone camera, your menu opens automatically with their table number. 
+          Make sure your computer and customer phones are connected to the <strong>same Wi-Fi network</strong>.
+          <div class="qr-network-url" id="networkUrlInfo"></div>
+        </div>
+      </div>
+
+      <div class="qr-grid" id="qrGrid">
+        <div class="empty-state">
+          <i class="fas fa-qrcode"></i>
+          <p>Click "Generate QR Codes" to create QR codes for your tables</p>
+          <span>Customers scan these with their phone camera to open the menu</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- ═══════════════════════════════════════ -->
+    <!--  TABLE SCANNER SECTION                   -->
+    <!-- ═══════════════════════════════════════ -->
+    <section class="admin-section" id="tablesSection" style="display: none;">
+      <div class="section-header">
+        <h2><i class="fas fa-border-all"></i> Table Scanner</h2>
+        <div class="header-actions">
+          <button class="btn btn-sm btn-primary" onclick="openTableQrScanner()">
+            <i class="fas fa-camera"></i> Scan QR
+          </button>
+          <button class="btn btn-sm btn-outline" onclick="loadTableScanner()">
+            <i class="fas fa-refresh"></i> Refresh
+          </button>
+        </div>
+      </div>
+
+      <!-- Table Stats -->
+      <div class="stats-row">
+        <div class="stat-card stat-completed">
+          <div class="stat-icon"><i class="fas fa-chair"></i></div>
+          <div class="stat-info">
+            <span class="stat-value" id="statTotalTables">0</span>
+            <span class="stat-label">Total Tables</span>
+          </div>
+        </div>
+        <div class="stat-card stat-preparing">
+          <div class="stat-icon"><i class="fas fa-fire"></i></div>
+          <div class="stat-info">
+            <span class="stat-value" id="statOccupiedTables">0</span>
+            <span class="stat-label">Occupied</span>
+          </div>
+        </div>
+        <div class="stat-card stat-ready">
+          <div class="stat-icon"><i class="fas fa-couch"></i></div>
+          <div class="stat-info">
+            <span class="stat-value" id="statFreeTables">0</span>
+            <span class="stat-label">Free</span>
+          </div>
+        </div>
+        <div class="stat-card stat-pending">
+          <div class="stat-icon"><i class="fas fa-indian-rupee-sign"></i></div>
+          <div class="stat-info">
+            <span class="stat-value" id="statTableRevenue">₹0</span>
+            <span class="stat-label">Active Revenue</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Table Scanner Grid -->
+      <div class="ts-grid" id="tablesScannerGrid">
+        <div class="loading"><i class="fas fa-spinner fa-spin"></i> Loading tables...</div>
+      </div>
+    </section>
+
+    <!-- Table Detail Modal -->
+    <div class="modal-overlay" id="tableDetailModal" style="display: none;">
+      <div class="modal-content modal-lg">
+        <div class="modal-header">
+          <h2 id="tableDetailTitle"><i class="fas fa-chair"></i> Table Details</h2>
+          <button class="btn-close" onclick="closeTableDetail()"><i class="fas fa-times"></i></button>
+        </div>
+        <div class="modal-body" id="tableDetailBody">
+          <div class="loading"><i class="fas fa-spinner fa-spin"></i> Loading...</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- QR Scanner Modal -->
+    <div class="modal-overlay" id="tableQrScannerModal" style="display: none;">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h2><i class="fas fa-camera"></i> Scan Table QR Code</h2>
+          <button class="btn-close" onclick="closeTableQrScanner()"><i class="fas fa-times"></i></button>
+        </div>
+        <div class="modal-body" style="text-align:center; padding:20px;">
+          <div class="ts-scanner-box" id="tsScannerBox">
+            <video id="tsScannerVideo" playsinline autoplay></video>
+            <canvas id="tsScannerCanvas" style="display:none;"></canvas>
+            <div class="scan-overlay">
+              <div class="scan-corner tl"></div>
+              <div class="scan-corner tr"></div>
+              <div class="scan-corner bl"></div>
+              <div class="scan-corner br"></div>
+              <div class="scan-line"></div>
+            </div>
+          </div>
+          <p class="ts-scanner-status" id="tsScannerStatus">Starting camera...</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- ═══════════════════════════════════════ -->
+    <!--  PENDING BILLS SECTION                  -->
+    <!-- ═══════════════════════════════════════ -->
+    <section class="admin-section" id="billsSection" style="display: none;">
+      <div class="section-header">
+        <h2><i class="fas fa-file-invoice-dollar"></i> Pending Bills</h2>
+        <div class="header-actions">
+          <div class="bills-grand-total" id="billsGrandTotal">
+            <i class="fas fa-indian-rupee-sign"></i> Grand Total: <strong>₹0</strong>
+          </div>
+          <button class="btn btn-sm btn-outline" onclick="loadPendingBills()">
+            <i class="fas fa-refresh"></i> Refresh
+          </button>
+        </div>
+      </div>
+
+      <!-- Bills Stats -->
+      <div class="stats-row">
+        <div class="stat-card stat-pending">
+          <div class="stat-icon"><i class="fas fa-file-invoice"></i></div>
+          <div class="stat-info">
+            <span class="stat-value" id="statPendingBills">0</span>
+            <span class="stat-label">Unpaid Tables</span>
+          </div>
+        </div>
+        <div class="stat-card stat-preparing">
+          <div class="stat-icon"><i class="fas fa-indian-rupee-sign"></i></div>
+          <div class="stat-info">
+            <span class="stat-value" id="statPendingAmount">₹0</span>
+            <span class="stat-label">Total Pending</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Pending Bills List -->
+      <div class="pending-bills-list" id="pendingBillsList">
+        <div class="loading"><i class="fas fa-spinner fa-spin"></i> Loading bills...</div>
+      </div>
+
+      <div class="empty-state" id="billsEmpty" style="display: none;">
+        <i class="fas fa-check-circle" style="color: #27ae60;"></i>
+        <p>All bills are paid!</p>
+        <span>No pending payments from any table</span>
+      </div>
+    </section>
+
+    <!-- ═══════════════════════════════════════ -->
+    <!--  TABLE MANAGEMENT SECTION               -->
+    <!-- ═══════════════════════════════════════ -->
+    <section class="admin-section" id="tableManagementSection" style="display: none;">
+      <div class="section-header">
+        <h2><i class="fas fa-chair"></i> Table Management</h2>
+        <div class="header-actions">
+          <span class="table-mgmt-count"><span id="tableMgmtCount">0</span> tables</span>
+        </div>
+      </div>
+
+      <div class="table-mgmt-add">
+        <input type="text" id="newTableName" placeholder="Table name (e.g. Table 11, VIP Lounge)" class="input-lg">
+        <button class="btn btn-primary" onclick="addTable()">
+          <i class="fas fa-plus"></i> Add Table
+        </button>
+      </div>
+
+      <div class="table-mgmt-grid" id="tableMgmtList">
+        <div class="loading"><i class="fas fa-spinner fa-spin"></i> Loading tables...</div>
+      </div>
+    </section>
+
+    <!-- ═══════════════════════════════════════ -->
+    <!--  ORDER HISTORY SECTION                  -->
+    <!-- ═══════════════════════════════════════ -->
+    <section class="admin-section" id="historySection" style="display: none;">
+      <div class="section-header">
+        <h2><i class="fas fa-clock-rotate-left"></i> Order History</h2>
+        <div class="header-actions">
+          <button class="btn btn-sm btn-outline" onclick="exportHistory()">
+            <i class="fas fa-download"></i> Export
+          </button>
+          <button class="btn btn-sm btn-outline" onclick="loadHistory()">
+            <i class="fas fa-refresh"></i> Refresh
+          </button>
+        </div>
+      </div>
+
+      <!-- History Stats -->
+      <div class="stats-row">
+        <div class="stat-card stat-pending">
+          <div class="stat-icon"><i class="fas fa-receipt"></i></div>
+          <div class="stat-info">
+            <span class="stat-value" id="histTotalOrders">0</span>
+            <span class="stat-label">Total Orders</span>
+          </div>
+        </div>
+        <div class="stat-card stat-preparing">
+          <div class="stat-icon"><i class="fas fa-indian-rupee-sign"></i></div>
+          <div class="stat-info">
+            <span class="stat-value" id="histTotalRevenue">₹0</span>
+            <span class="stat-label">Total Revenue</span>
+          </div>
+        </div>
+        <div class="stat-card stat-confirmed">
+          <div class="stat-icon"><i class="fas fa-check-circle"></i></div>
+          <div class="stat-info">
+            <span class="stat-value" id="histPaidCount">0</span>
+            <span class="stat-label">Paid Orders</span>
+          </div>
+        </div>
+        <div class="stat-card stat-pending">
+          <div class="stat-icon"><i class="fas fa-hourglass-half"></i></div>
+          <div class="stat-info">
+            <span class="stat-value" id="histUnpaidCount">0</span>
+            <span class="stat-label">Unpaid Orders</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- History Filters -->
+      <div class="history-filters">
+        <div class="history-filter-row">
+          <div class="filter-group">
+            <label><i class="fas fa-search"></i></label>
+            <input type="text" id="histSearch" placeholder="Search order ID, payment ID, table, customer..." oninput="renderHistory()">
+          </div>
+          <div class="filter-group">
+            <label>Status</label>
+            <select id="histStatusFilter" onchange="renderHistory()">
+              <option value="">All Statuses</option>
+              <option value="pending_payment">Awaiting Payment</option>
+              <option value="confirmed">Confirmed</option>
+              <option value="preparing">Preparing</option>
+              <option value="ready">Ready</option>
+              <option value="completed">Completed</option>
+              <option value="cancelled">Cancelled</option>
+            </select>
+          </div>
+          <div class="filter-group">
+            <label>Payment</label>
+            <select id="histPaymentFilter" onchange="renderHistory()">
+              <option value="">All Methods</option>
+              <option value="upi">UPI</option>
+              <option value="cash">Cash</option>
+            </select>
+          </div>
+          <div class="filter-group">
+            <label>From</label>
+            <input type="date" id="histDateFrom" onchange="renderHistory()">
+          </div>
+          <div class="filter-group">
+            <label>To</label>
+            <input type="date" id="histDateTo" onchange="renderHistory()">
+          </div>
+        </div>
+      </div>
+
+      <!-- History Results Count -->
+      <div class="history-result-info" id="histResultInfo"></div>
+
+      <!-- History List -->
+      <div id="historyList" class="history-list">
+        <div class="loading"><i class="fas fa-spinner fa-spin"></i> Loading order history...</div>
+      </div>
+    </section>
+
+    <!-- ═══════════════════════════════════════ -->
+    <!--  UPI SETTINGS SECTION                   -->
+    <!-- ═══════════════════════════════════════ -->
+    <section class="admin-section" id="settingsSection" style="display: none;">
+      <div class="section-header">
+        <h2><i class="fas fa-gear"></i> UPI Payment Settings</h2>
+      </div>
+
+      <div class="settings-grid">
+        <!-- UPI ID Config -->
+        <div class="settings-card">
+          <div class="settings-card-header">
+            <i class="fas fa-at"></i>
+            <h3>UPI ID</h3>
+          </div>
+          <div class="settings-card-body">
+            <p class="settings-desc">Enter your UPI ID. Customers will pay to this ID.</p>
+            <div class="form-group">
+              <label for="settingsUpiId">UPI ID</label>
+              <input type="text" id="settingsUpiId" placeholder="e.g. yourname@paytm, 9876543210@upi">
+            </div>
+            <div class="form-group">
+              <label for="settingsMerchantName">Business / Merchant Name</label>
+              <input type="text" id="settingsMerchantName" placeholder="e.g. Hotel Delights">
+            </div>
+            <div class="settings-current" id="settingsCurrentUpi">
+              <i class="fas fa-circle-check"></i> Current: <strong>loading...</strong>
+            </div>
+          </div>
+        </div>
+
+        <!-- QR Scanner Upload -->
+        <div class="settings-card">
+          <div class="settings-card-header">
+            <i class="fas fa-qrcode"></i>
+            <h3>UPI QR Code Scanner</h3>
+          </div>
+          <div class="settings-card-body">
+            <p class="settings-desc">Upload your own UPI payment QR code image (from PhonePe, GPay, Paytm, etc.). This will be shown to customers instead of the auto-generated one.</p>
+            <div class="qr-upload-area" id="qrUploadArea">
+              <div class="qr-upload-placeholder" id="qrUploadPlaceholder">
+                <i class="fas fa-cloud-arrow-up"></i>
+                <p>Click or drag to upload QR code</p>
+                <span>PNG, JPG up to 2MB</span>
+              </div>
+              <img class="qr-upload-preview" id="qrUploadPreview" style="display:none;" alt="QR Preview">
+              <input type="file" id="qrFileInput" accept="image/png,image/jpeg,image/webp" style="display:none;" onchange="handleQrUpload(event)">
+            </div>
+            <div class="qr-upload-actions">
+              <button class="btn btn-sm btn-danger" id="removeQrBtn" onclick="removeCustomQr()" style="display:none;">
+                <i class="fas fa-trash"></i> Remove Custom QR
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Live Preview -->
+        <div class="settings-card settings-preview-card">
+          <div class="settings-card-header">
+            <i class="fas fa-eye"></i>
+            <h3>Live Preview</h3>
+          </div>
+          <div class="settings-card-body">
+            <p class="settings-desc">This is how customers will see your payment QR code.</p>
+            <div class="settings-preview-box">
+              <div class="preview-qr-frame">
+                <img id="settingsPreviewQr" src="" alt="Preview QR">
+              </div>
+              <p class="preview-upi-id" id="previewUpiId">loading...</p>
+              <p class="preview-merchant" id="previewMerchant">Hotel Delights</p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Save Button -->
+      <div class="settings-save-bar">
+        <button class="btn btn-primary btn-lg" id="saveSettingsBtn" onclick="saveSettings()">
+          <i class="fas fa-save"></i> Save Settings
+        </button>
+        <span class="settings-save-status" id="settingsSaveStatus"></span>
+      </div>
+    </section>
+  </main>
+
+  <!-- Add/Edit Menu Item Modal -->
+  <div class="modal-overlay" id="menuModal" style="display: none;">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h2 id="menuModalTitle"><i class="fas fa-plus-circle"></i> Add New Dish</h2>
+        <button class="btn-close" onclick="closeMenuModal()"><i class="fas fa-times"></i></button>
+      </div>
+      <form id="menuForm" onsubmit="saveMenuItem(event)">
+        <input type="hidden" id="editItemId">
+        <div class="form-group">
+          <label for="dishName">Dish Name *</label>
+          <input type="text" id="dishName" required placeholder="e.g. Butter Chicken">
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label for="dishCategory">Category *</label>
+            <select id="dishCategory" required>
+              <option value="">Select Category</option>
+              <option value="Starters">Starters</option>
+              <option value="Main Course">Main Course</option>
+              <option value="Breads">Breads</option>
+              <option value="Rice">Rice</option>
+              <option value="Desserts">Desserts</option>
+              <option value="Beverages">Beverages</option>
+              <option value="Soups">Soups</option>
+              <option value="Salads">Salads</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="dishPrice">Price (₹) *</label>
+            <input type="number" id="dishPrice" required min="1" placeholder="e.g. 250">
+          </div>
+        </div>
+        <div class="form-group">
+          <label for="dishDescription">Description</label>
+          <textarea id="dishDescription" rows="2" placeholder="Brief description of the dish..."></textarea>
+        </div>
+        <div class="form-group">
+          <label for="dishEmoji">Emoji Icon</label>
+          <input type="text" id="dishEmoji" placeholder="e.g. 🍛 🍗 🥗" maxlength="4">
+        </div>
+        <div class="form-actions">
+          <button type="button" class="btn btn-outline" onclick="closeMenuModal()">Cancel</button>
+          <button type="submit" class="btn btn-primary" id="menuFormBtn">
+            <i class="fas fa-save"></i> Save Dish
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- QRCode library -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+  <!-- jsQR for admin table scanner -->
+  <script src="https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.min.js"></script>
+  <script src="/js/admin.js"></script>
+</body>
+</html>
