@@ -1,27 +1,37 @@
 const crypto = require('crypto');
-const fs = require('fs');
-const path = require('path');
 
 // ──────────────────────────────────────────────
-//  IN-MEMORY DATA STORE
+//  IN-MEMORY DATA STORE (bundled by esbuild)
 // ──────────────────────────────────────────────
-function loadJSON(filename) {
-  try {
-    const filePath = path.join(__dirname, '..', '..', 'database', filename);
-    return JSON.parse(fs.readFileSync(filePath, 'utf8'));
-  } catch {
-    return null;
-  }
-}
+const DEFAULT_MENU = [
+  { id: "1", name: "Butter Chicken", category: "Main Course", price: 312, description: "Creamy tomato-based chicken curry with rich spices", image: "🍛", available: true },
+  { id: "2", name: "Paneer Tikka", category: "Main Course", price: 140, description: "Grilled cottage cheese marinated in spicy yogurt", image: "🧀", available: true },
+  { id: "3", name: "Veg Biryani", category: "Main Course", price: 250, description: "Fragrant basmati rice cooked with mixed vegetables and spices", image: "🍚", available: true },
+  { id: "4", name: "Garlic Naan", category: "Breads", price: 60, description: "Soft naan bread topped with garlic and butter", image: "🫓", available: true },
+  { id: "5", name: "Gulab Jamun", category: "Desserts", price: 120, description: "Deep-fried milk dumplings soaked in sugar syrup", image: "🍩", available: true },
+  { id: "6", name: "Masala Chai", category: "Beverages", price: 50, description: "Traditional Indian spiced tea with milk", image: "🍵", available: true },
+  { id: "7", name: "Mango Lassi", category: "Beverages", price: 90, description: "Refreshing yogurt-based mango smoothie", image: "🥭", available: true },
+  { id: "8", name: "Chicken Biryani", category: "Main Course", price: 300, description: "Aromatic basmati rice layered with spiced chicken", image: "🍗", available: true },
+  { id: "9", name: "Rice", category: "Rice", price: 50, description: "Simple steamed rice", image: "🍚", available: true }
+];
 
-let menu = loadJSON('menu.json') || [];
-let orders = loadJSON('orders.json') || [];
-let tables = loadJSON('tables.json') || [];
-let settings = loadJSON('settings.json') || {
+const DEFAULT_TABLES = [
+  { id: "tbl-1", name: "Table 1" }, { id: "tbl-2", name: "Table 2" }, { id: "tbl-3", name: "Table 3" },
+  { id: "tbl-4", name: "Table 4" }, { id: "tbl-5", name: "Table 5" }, { id: "tbl-6", name: "VIP Lounge" },
+  { id: "tbl-7", name: "Garden Table" }, { id: "tbl-8", name: "Table 8" }, { id: "tbl-9", name: "Table 9" },
+  { id: "tbl-10", name: "Table 10" }
+];
+
+const DEFAULT_SETTINGS = {
   upiId: 'sanikaghorpade09@okhdfcbank',
   merchantName: 'Hotel Delights',
   upiQrImage: ''
 };
+
+let menu = JSON.parse(JSON.stringify(DEFAULT_MENU));
+let orders = [];
+let tables = JSON.parse(JSON.stringify(DEFAULT_TABLES));
+let settings = JSON.parse(JSON.stringify(DEFAULT_SETTINGS));
 
 // ──────────────────────────────────────────────
 //  AUTH
