@@ -1,24 +1,5 @@
 [
   {
-    "id": "ORD-1771943296988",
-    "tableNo": 1,
-    "customerName": "Guest",
-    "items": [
-      {
-        "name": "Butter Chicken",
-        "price": 320,
-        "quantity": 1,
-        "image": "🍛"
-      }
-    ],
-    "totalAmount": 320,
-    "status": "completed",
-    "orderTime": "2026-02-24T14:28:16.988Z",
-    "paid": true,
-    "paidAt": "2026-02-24T15:40:28.502Z",
-    "paymentMethod": "upi"
-  },
-  {
     "id": "ORD-1771945983427",
     "tableNo": 1,
     "customerName": "Guest",
@@ -156,5 +137,26 @@
     "paid": true,
     "paidAt": "2026-02-26T03:29:33.800Z",
     "paymentMethod": "upi"
+  },
+  {
+    "id": "ORD-1772369243969",
+    "tableId": "tbl-1",
+    "tableName": "Table 1",
+    "customerName": "Sanika",
+    "items": [
+      {
+        "name": "Rice",
+        "price": 50,
+        "quantity": 1,
+        "image": "🍽️"
+      }
+    ],
+    "totalAmount": 50,
+    "status": "completed",
+    "paymentMethod": "cash",
+    "orderTime": "2026-03-01T12:47:23.970Z",
+    "paid": true,
+    "paidAt": "2026-03-01T12:56:45.470Z",
+    "paymentId": "PAY-1772369805470"
   }
 ]

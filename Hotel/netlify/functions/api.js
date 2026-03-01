@@ -32,6 +32,7 @@ let menu = JSON.parse(JSON.stringify(DEFAULT_MENU));
 let orders = [];
 let tables = JSON.parse(JSON.stringify(DEFAULT_TABLES));
 let settings = JSON.parse(JSON.stringify(DEFAULT_SETTINGS));
+let reviews = [];
 
 // ──────────────────────────────────────────────
 //  AUTH
@@ -337,6 +338,50 @@ exports.handler = async (event) => {
       if (index === -1) return json(404, { error: 'Order not found.' });
       orders.splice(index, 1);
       return json(200, { message: 'Order deleted.' });
+    }
+  }
+
+  // ─── REVIEWS ROUTES ───
+  if (segments[0] === 'reviews') {
+    // GET /api/reviews/:dishId (public)
+    if (method === 'GET' && segments.length === 2 && segments[1] !== '') {
+      const dishReviews = reviews.filter(r => r.dishId === segments[1]);
+      dishReviews.sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt));
+      return json(200, dishReviews);
+    }
+
+    // GET /api/reviews (admin only)
+    if (method === 'GET' && segments.length === 1) {
+      if (!isAdmin(event.headers)) return json(401, { error: 'Authentication required.' });
+      const sorted = [...reviews].sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt));
+      return json(200, sorted);
+    }
+
+    // POST /api/reviews (customer)
+    if (method === 'POST' && segments.length === 1) {
+      const { dishId, dishName, customerName, rating, comment, tableId } = parseBody(event);
+      if (!dishId || !rating) return json(400, { error: 'Dish ID and rating are required.' });
+      if (rating < 1 || rating > 5) return json(400, { error: 'Rating must be between 1 and 5.' });
+      const newReview = {
+        id: 'REV-' + Date.now().toString(),
+        dishId, dishName: dishName || '',
+        customerName: customerName || 'Guest',
+        rating: parseInt(rating),
+        comment: (comment || '').trim(),
+        tableId: tableId || '',
+        createdAt: new Date().toISOString()
+      };
+      reviews.push(newReview);
+      return json(201, newReview);
+    }
+
+    // DELETE /api/reviews/:id (admin only)
+    if (method === 'DELETE' && segments.length === 2) {
+      if (!isAdmin(event.headers)) return json(401, { error: 'Authentication required.' });
+      const index = reviews.findIndex(r => r.id === segments[1]);
+      if (index === -1) return json(404, { error: 'Review not found.' });
+      reviews.splice(index, 1);
+      return json(200, { message: 'Review deleted.' });
     }
   }
 

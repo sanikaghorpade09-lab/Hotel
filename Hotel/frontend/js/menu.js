@@ -141,6 +141,9 @@ function renderMenu() {
             ${qty > 0 ? 'Added' : 'Add'}
           </button>
         </div>
+        <button class="btn-review" onclick="openReviewModal('${item.id}', '${item.name.replace(/'/g, "\\'")}')">
+          <i class="fas fa-star"></i> Reviews
+        </button>
       </div>
     `;
   }).join('');
@@ -499,5 +502,153 @@ async function cancelOrder(orderId) {
   } catch (err) {
     alert('Failed to cancel order. Please try again.');
     console.error(err);
+  }
+}
+
+// ═══════════════════════════════════════════════════════════
+//  DISH REVIEWS
+// ═══════════════════════════════════════════════════════════
+
+let currentReviewDishId = null;
+let selectedRating = 0;
+
+function openReviewModal(dishId, dishName) {
+  currentReviewDishId = dishId;
+  selectedRating = 0;
+  document.getElementById('reviewDishName').textContent = dishName;
+  document.getElementById('reviewComment').value = '';
+  document.getElementById('reviewModalOverlay').style.display = 'block';
+  document.getElementById('reviewModal').style.display = 'flex';
+  resetStarSelect();
+  loadDishReviews(dishId);
+}
+
+function closeReviewModal() {
+  document.getElementById('reviewModalOverlay').style.display = 'none';
+  document.getElementById('reviewModal').style.display = 'none';
+  currentReviewDishId = null;
+}
+
+function selectStar(star) {
+  selectedRating = star;
+  const stars = document.querySelectorAll('#reviewStarSelect .fa-star');
+  stars.forEach((s, i) => {
+    s.classList.toggle('star-active', i < star);
+  });
+}
+
+function resetStarSelect() {
+  const stars = document.querySelectorAll('#reviewStarSelect .fa-star');
+  stars.forEach(s => s.classList.remove('star-active'));
+}
+
+async function loadDishReviews(dishId) {
+  const list = document.getElementById('reviewList');
+  const avg = document.getElementById('reviewAvg');
+  list.innerHTML = '<p class="review-loading"><i class="fas fa-spinner fa-spin"></i> Loading reviews...</p>';
+
+  try {
+    const res = await fetch(`/api/reviews/${dishId}`);
+    const reviews = await res.json();
+
+    // Calculate average
+    if (reviews.length > 0) {
+      const avgRating = (reviews.reduce((sum, r) => sum + r.rating, 0) / reviews.length).toFixed(1);
+      document.getElementById('reviewAvgStars').innerHTML = renderStars(parseFloat(avgRating));
+      document.getElementById('reviewAvgText').textContent = `${avgRating} / 5 (${reviews.length} review${reviews.length !== 1 ? 's' : ''})`;
+      avg.style.display = 'flex';
+    } else {
+      avg.style.display = 'none';
+    }
+
+    if (reviews.length === 0) {
+      list.innerHTML = '<p class="review-empty"><i class="fas fa-comment-slash"></i> No reviews yet. Be the first to share your opinion!</p>';
+      return;
+    }
+
+    list.innerHTML = reviews.map(r => {
+      const time = new Date(r.createdAt).toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' });
+      return `
+        <div class="review-item">
+          <div class="review-item-top">
+            <span class="review-author"><i class="fas fa-user-circle"></i> ${r.customerName || 'Guest'}</span>
+            <span class="review-date">${time}</span>
+          </div>
+          <div class="review-stars">${renderStars(r.rating)}</div>
+          ${r.comment ? `<p class="review-text">${escapeHtml(r.comment)}</p>` : ''}
+        </div>
+      `;
+    }).join('');
+  } catch (err) {
+    list.innerHTML = '<p class="review-empty">Failed to load reviews.</p>';
+    console.error(err);
+  }
+}
+
+function renderStars(rating) {
+  let html = '';
+  for (let i = 1; i <= 5; i++) {
+    if (i <= Math.floor(rating)) {
+      html += '<i class="fas fa-star star-filled"></i>';
+    } else if (i - rating < 1 && i - rating > 0) {
+      html += '<i class="fas fa-star-half-alt star-filled"></i>';
+    } else {
+      html += '<i class="far fa-star star-empty"></i>';
+    }
+  }
+  return html;
+}
+
+function escapeHtml(text) {
+  const div = document.createElement('div');
+  div.textContent = text;
+  return div.innerHTML;
+}
+
+async function submitReview() {
+  if (!currentReviewDishId) return;
+  if (selectedRating === 0) {
+    alert('Please select a star rating.');
+    return;
+  }
+
+  const comment = document.getElementById('reviewComment').value.trim();
+  const customerName = document.getElementById('customerName')?.value?.trim() || 'Guest';
+  const dishItem = menuItems.find(m => m.id === currentReviewDishId);
+
+  const btn = document.getElementById('submitReviewBtn');
+  btn.disabled = true;
+  btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Submitting...';
+
+  try {
+    const res = await fetch('/api/reviews', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        dishId: currentReviewDishId,
+        dishName: dishItem ? dishItem.name : '',
+        customerName,
+        rating: selectedRating,
+        comment,
+        tableId: currentTableId
+      })
+    });
+
+    if (!res.ok) {
+      const err = await res.json();
+      throw new Error(err.error || 'Failed to submit review');
+    }
+
+    // Reset form and reload
+    selectedRating = 0;
+    resetStarSelect();
+    document.getElementById('reviewComment').value = '';
+    loadDishReviews(currentReviewDishId);
+  } catch (err) {
+    alert(err.message || 'Failed to submit review.');
+    console.error(err);
+  } finally {
+    btn.disabled = false;
+    btn.innerHTML = '<i class="fas fa-paper-plane"></i> Submit Review';
   }
 }

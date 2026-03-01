@@ -54,6 +54,7 @@ const MENU_FILE = path.join(__dirname, '..', 'database', 'menu.json');
 const ORDERS_FILE = path.join(__dirname, '..', 'database', 'orders.json');
 const SETTINGS_FILE = path.join(__dirname, '..', 'database', 'settings.json');
 const TABLES_FILE = path.join(__dirname, '..', 'database', 'tables.json');
+const REVIEWS_FILE = path.join(__dirname, '..', 'database', 'reviews.json');
 
 // Helper: read settings with defaults
 function readSettings() {
@@ -429,6 +430,63 @@ app.delete('/api/orders/:id', requireAdmin, (req, res) => {
   orders.splice(index, 1);
   writeJSON(ORDERS_FILE, orders);
   res.json({ message: 'Order deleted successfully.' });
+});
+
+// ──────────────────────────────────────────────
+//  REVIEWS API ROUTES
+// ──────────────────────────────────────────────
+
+// GET reviews for a specific dish
+app.get('/api/reviews/:dishId', (req, res) => {
+  const reviews = readJSON(REVIEWS_FILE);
+  const dishReviews = reviews.filter(r => r.dishId === req.params.dishId);
+  dishReviews.sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt));
+  res.json(dishReviews);
+});
+
+// GET all reviews (admin only)
+app.get('/api/reviews', requireAdmin, (req, res) => {
+  const reviews = readJSON(REVIEWS_FILE);
+  reviews.sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt));
+  res.json(reviews);
+});
+
+// POST add a review (customer)
+app.post('/api/reviews', (req, res) => {
+  const reviews = readJSON(REVIEWS_FILE);
+  const { dishId, dishName, customerName, rating, comment, tableId } = req.body;
+
+  if (!dishId || !rating) {
+    return res.status(400).json({ error: 'Dish ID and rating are required.' });
+  }
+  if (rating < 1 || rating > 5) {
+    return res.status(400).json({ error: 'Rating must be between 1 and 5.' });
+  }
+
+  const newReview = {
+    id: 'REV-' + Date.now().toString(),
+    dishId,
+    dishName: dishName || '',
+    customerName: customerName || 'Guest',
+    rating: parseInt(rating),
+    comment: (comment || '').trim(),
+    tableId: tableId || '',
+    createdAt: new Date().toISOString()
+  };
+
+  reviews.push(newReview);
+  writeJSON(REVIEWS_FILE, reviews);
+  res.status(201).json(newReview);
+});
+
+// DELETE a review (admin only)
+app.delete('/api/reviews/:id', requireAdmin, (req, res) => {
+  let reviews = readJSON(REVIEWS_FILE);
+  const index = reviews.findIndex(r => r.id === req.params.id);
+  if (index === -1) return res.status(404).json({ error: 'Review not found.' });
+  reviews.splice(index, 1);
+  writeJSON(REVIEWS_FILE, reviews);
+  res.json({ message: 'Review deleted successfully.' });
 });
 
 // ──────────────────────────────────────────────

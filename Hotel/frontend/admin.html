@@ -77,6 +77,10 @@
         <i class="fas fa-gear"></i>
         <span>UPI Settings</span>
       </a>
+      <a href="#" class="nav-item" data-section="reviews" onclick="switchSection('reviews')">
+        <i class="fas fa-star"></i>
+        <span>Customer Reviews</span>
+      </a>
     </nav>
     <div class="sidebar-footer">
       <a href="/" class="nav-item">
@@ -665,6 +669,74 @@
           <i class="fas fa-save"></i> Save Settings
         </button>
         <span class="settings-save-status" id="settingsSaveStatus"></span>
+      </div>
+    </section>
+
+    <!-- ═══════════════════════════════════════ -->
+    <!--  CUSTOMER REVIEWS SECTION               -->
+    <!-- ═══════════════════════════════════════ -->
+    <section class="admin-section" id="reviewsSection" style="display: none;">
+      <div class="section-header">
+        <h2><i class="fas fa-star"></i> Customer Reviews</h2>
+        <div class="header-actions">
+          <select id="reviewDishFilter" onchange="filterAdminReviews()">
+            <option value="all">All Dishes</option>
+          </select>
+          <select id="reviewRatingFilter" onchange="filterAdminReviews()">
+            <option value="all">All Ratings</option>
+            <option value="5">5 Stars</option>
+            <option value="4">4 Stars</option>
+            <option value="3">3 Stars</option>
+            <option value="2">2 Stars</option>
+            <option value="1">1 Star</option>
+          </select>
+          <button class="btn btn-sm btn-outline" onclick="loadAdminReviews()">
+            <i class="fas fa-refresh"></i> Refresh
+          </button>
+        </div>
+      </div>
+
+      <!-- Review Stats -->
+      <div class="stats-row">
+        <div class="stat-card stat-completed">
+          <div class="stat-icon"><i class="fas fa-comments"></i></div>
+          <div class="stat-info">
+            <span class="stat-value" id="statTotalReviews">0</span>
+            <span class="stat-label">Total Reviews</span>
+          </div>
+        </div>
+        <div class="stat-card stat-preparing">
+          <div class="stat-icon"><i class="fas fa-star"></i></div>
+          <div class="stat-info">
+            <span class="stat-value" id="statAvgRating">0</span>
+            <span class="stat-label">Avg Rating</span>
+          </div>
+        </div>
+        <div class="stat-card stat-confirmed">
+          <div class="stat-icon"><i class="fas fa-thumbs-up"></i></div>
+          <div class="stat-info">
+            <span class="stat-value" id="statPositiveReviews">0</span>
+            <span class="stat-label">Positive (4-5★)</span>
+          </div>
+        </div>
+        <div class="stat-card stat-pending">
+          <div class="stat-icon"><i class="fas fa-thumbs-down"></i></div>
+          <div class="stat-info">
+            <span class="stat-value" id="statNegativeReviews">0</span>
+            <span class="stat-label">Negative (1-2★)</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Reviews List -->
+      <div class="admin-reviews-list" id="adminReviewsList">
+        <div class="loading"><i class="fas fa-spinner fa-spin"></i> Loading reviews...</div>
+      </div>
+
+      <div class="empty-state" id="reviewsEmpty" style="display: none;">
+        <i class="fas fa-star" style="color: #f39c12;"></i>
+        <p>No reviews yet</p>
+        <span>Customer reviews will appear here when they rate dishes</span>
       </div>
     </section>
   </main>

@@ -1,0 +1,12 @@
+[
+  {
+    "id": "REV-1772369317751",
+    "dishId": "1771943832315",
+    "dishName": "Rice",
+    "customerName": "Sanika",
+    "rating": 5,
+    "comment": "Testy",
+    "tableId": "tbl-1",
+    "createdAt": "2026-03-01T12:48:37.751Z"
+  }
+]

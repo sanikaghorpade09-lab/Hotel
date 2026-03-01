@@ -138,7 +138,7 @@ function switchSection(section) {
     item.classList.toggle('active', item.dataset.section === section);
   });
 
-  ['dashboard', 'orders', 'menu', 'qrcodes', 'tableManagement', 'tables', 'bills', 'history', 'settings'].forEach(s => {
+  ['dashboard', 'orders', 'menu', 'qrcodes', 'tableManagement', 'tables', 'bills', 'history', 'settings', 'reviews'].forEach(s => {
     const el = document.getElementById(s + 'Section');
     if (el) el.style.display = s === section ? 'block' : 'none';
   });
@@ -147,7 +147,8 @@ function switchSection(section) {
     dashboard: 'Dashboard', orders: 'Orders', menu: 'Menu Management',
     qrcodes: 'QR Codes', tableManagement: 'Table Management',
     tables: 'Table Scanner', bills: 'Pending Bills',
-    history: 'Order History', settings: 'UPI Settings'
+    history: 'Order History', settings: 'UPI Settings',
+    reviews: 'Customer Reviews'
   };
   document.getElementById('pageTitle').textContent = titles[section] || 'Admin';
 
@@ -160,6 +161,7 @@ function switchSection(section) {
   if (section === 'bills') loadPendingBills();
   if (section === 'history') loadHistory();
   if (section === 'settings') loadSettings();
+  if (section === 'reviews') loadAdminReviews();
 
   document.getElementById('adminSidebar').classList.remove('active');
 }
@@ -1491,4 +1493,127 @@ function exportHistory() {
   a.download = `order-history-${new Date().toISOString().slice(0, 10)}.csv`;
   a.click();
   URL.revokeObjectURL(url);
+}
+
+// ═══════════════════════════════════════════════════════════
+//  CUSTOMER REVIEWS (Admin View)
+// ═══════════════════════════════════════════════════════════
+
+let allReviews = [];
+
+async function loadAdminReviews() {
+  try {
+    const res = await authFetch('/api/reviews');
+    allReviews = await res.json();
+    populateDishFilter();
+    updateReviewStats();
+    filterAdminReviews();
+  } catch (err) {
+    console.error('Failed to load reviews:', err);
+  }
+}
+
+function populateDishFilter() {
+  const select = document.getElementById('reviewDishFilter');
+  const dishes = [...new Set(allReviews.map(r => r.dishName).filter(Boolean))];
+  let html = '<option value="all">All Dishes</option>';
+  dishes.forEach(d => {
+    html += `<option value="${d}">${d}</option>`;
+  });
+  select.innerHTML = html;
+}
+
+function updateReviewStats() {
+  document.getElementById('statTotalReviews').textContent = allReviews.length;
+
+  if (allReviews.length > 0) {
+    const avg = (allReviews.reduce((sum, r) => sum + r.rating, 0) / allReviews.length).toFixed(1);
+    document.getElementById('statAvgRating').textContent = avg + ' ★';
+  } else {
+    document.getElementById('statAvgRating').textContent = '0';
+  }
+
+  document.getElementById('statPositiveReviews').textContent = allReviews.filter(r => r.rating >= 4).length;
+  document.getElementById('statNegativeReviews').textContent = allReviews.filter(r => r.rating <= 2).length;
+}
+
+function filterAdminReviews() {
+  const dishFilter = document.getElementById('reviewDishFilter').value;
+  const ratingFilter = document.getElementById('reviewRatingFilter').value;
+
+  let filtered = [...allReviews];
+  if (dishFilter !== 'all') filtered = filtered.filter(r => r.dishName === dishFilter);
+  if (ratingFilter !== 'all') filtered = filtered.filter(r => r.rating === parseInt(ratingFilter));
+
+  renderAdminReviews(filtered);
+}
+
+function renderAdminReviews(reviews) {
+  const container = document.getElementById('adminReviewsList');
+  const empty = document.getElementById('reviewsEmpty');
+
+  if (reviews.length === 0) {
+    container.innerHTML = '';
+    empty.style.display = 'block';
+    return;
+  }
+
+  empty.style.display = 'none';
+
+  container.innerHTML = reviews.map(r => {
+    const time = new Date(r.createdAt).toLocaleString('en-IN', {
+      day: '2-digit', month: 'short', year: 'numeric',
+      hour: '2-digit', minute: '2-digit'
+    });
+    const starsHtml = adminRenderStars(r.rating);
+
+    return `
+      <div class="admin-review-card">
+        <div class="admin-review-top">
+          <div class="admin-review-dish">
+            <strong>${r.dishName || 'Unknown Dish'}</strong>
+            <span class="admin-review-stars">${starsHtml}</span>
+          </div>
+          <div class="admin-review-meta">
+            <span class="admin-review-time"><i class="fas fa-clock"></i> ${time}</span>
+            <button class="btn-delete-review" onclick="deleteReview('${r.id}')" title="Delete review">
+              <i class="fas fa-trash"></i>
+            </button>
+          </div>
+        </div>
+        <div class="admin-review-body">
+          <span class="admin-review-author"><i class="fas fa-user-circle"></i> ${r.customerName || 'Guest'}</span>
+          ${r.tableId ? `<span class="admin-review-table"><i class="fas fa-chair"></i> ${r.tableId}</span>` : ''}
+        </div>
+        ${r.comment ? `<p class="admin-review-comment">${escapeAdminHtml(r.comment)}</p>` : '<p class="admin-review-comment admin-review-no-comment"><em>No comment</em></p>'}
+      </div>
+    `;
+  }).join('');
+}
+
+function adminRenderStars(rating) {
+  let html = '';
+  for (let i = 1; i <= 5; i++) {
+    html += i <= rating
+      ? '<i class="fas fa-star" style="color:#f39c12;"></i>'
+      : '<i class="far fa-star" style="color:#ddd;"></i>';
+  }
+  return html;
+}
+
+function escapeAdminHtml(text) {
+  const div = document.createElement('div');
+  div.textContent = text;
+  return div.innerHTML;
+}
+
+async function deleteReview(reviewId) {
+  if (!confirm('Delete this review?')) return;
+  try {
+    await authFetch(`/api/reviews/${reviewId}`, { method: 'DELETE' });
+    loadAdminReviews();
+  } catch (err) {
+    alert('Failed to delete review.');
+    console.error(err);
+  }
 }

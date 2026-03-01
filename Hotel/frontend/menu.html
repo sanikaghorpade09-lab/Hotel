@@ -113,6 +113,43 @@
     </div>
   </div>
 
+  <!-- Review Modal -->
+  <div class="review-modal-overlay" id="reviewModalOverlay" onclick="closeReviewModal()" style="display:none;"></div>
+  <div class="review-modal" id="reviewModal" style="display:none;">
+    <div class="review-modal-header">
+      <h2><i class="fas fa-star"></i> <span id="reviewDishName">Dish</span></h2>
+      <button class="btn-close" onclick="closeReviewModal()"><i class="fas fa-times"></i></button>
+    </div>
+    <div class="review-modal-body">
+      <!-- Average Rating -->
+      <div class="review-avg" id="reviewAvg">
+        <span class="review-avg-stars" id="reviewAvgStars"></span>
+        <span class="review-avg-text" id="reviewAvgText"></span>
+      </div>
+
+      <!-- Submit Review Form -->
+      <div class="review-form">
+        <h3>Share Your Opinion</h3>
+        <div class="review-star-select" id="reviewStarSelect">
+          <i class="fas fa-star" data-star="1" onclick="selectStar(1)"></i>
+          <i class="fas fa-star" data-star="2" onclick="selectStar(2)"></i>
+          <i class="fas fa-star" data-star="3" onclick="selectStar(3)"></i>
+          <i class="fas fa-star" data-star="4" onclick="selectStar(4)"></i>
+          <i class="fas fa-star" data-star="5" onclick="selectStar(5)"></i>
+        </div>
+        <textarea id="reviewComment" placeholder="Write your opinion about this dish..." rows="3"></textarea>
+        <button class="btn btn-primary btn-block" id="submitReviewBtn" onclick="submitReview()">
+          <i class="fas fa-paper-plane"></i> Submit Review
+        </button>
+      </div>
+
+      <!-- Existing Reviews -->
+      <div class="review-list" id="reviewList">
+        <p class="review-loading"><i class="fas fa-spinner fa-spin"></i> Loading reviews...</p>
+      </div>
+    </div>
+  </div>
+
   <!-- Thank You / Payment Screen -->
   <div class="thankyou-screen" id="thankYouScreen" style="display: none;">
     <div class="ty-content">
