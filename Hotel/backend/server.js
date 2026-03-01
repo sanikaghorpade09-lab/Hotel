@@ -142,6 +142,11 @@ app.post('/api/menu', requireAdmin, (req, res) => {
     return res.status(400).json({ error: 'Name, category, and price are required.' });
   }
 
+  const duplicate = menu.find(item => item.name.toLowerCase() === name.trim().toLowerCase());
+  if (duplicate) {
+    return res.status(409).json({ error: `Dish "${name.trim()}" already exists in the menu.` });
+  }
+
   const newItem = {
     id: Date.now().toString(),
     name,

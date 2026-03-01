@@ -529,10 +529,21 @@ async function saveMenuItem(event) {
   btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Saving...';
 
   try {
+    let res;
     if (itemId) {
-      await authFetch(`/api/menu/${itemId}`, { method: 'PUT', body: JSON.stringify(data) });
+      res = await authFetch(`/api/menu/${itemId}`, { method: 'PUT', body: JSON.stringify(data) });
     } else {
-      await authFetch('/api/menu', { method: 'POST', body: JSON.stringify(data) });
+      res = await authFetch('/api/menu', { method: 'POST', body: JSON.stringify(data) });
+    }
+    if (res && res.status === 409) {
+      const errData = await res.json();
+      alert(errData.error || `Dish "${data.name}" already exists in the menu.`);
+      return;
+    }
+    if (res && !res.ok) {
+      const errData = await res.json();
+      alert(errData.error || 'Failed to save dish.');
+      return;
     }
     closeMenuModal();
     loadMenuItems();

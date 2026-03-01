@@ -125,6 +125,8 @@ exports.handler = async (event) => {
       if (!isAdmin(event.headers)) return json(401, { error: 'Authentication required.' });
       const { name, category, price, description, image } = parseBody(event);
       if (!name || !category || !price) return json(400, { error: 'Name, category, and price are required.' });
+      const duplicate = menu.find(item => item.name.toLowerCase() === name.trim().toLowerCase());
+      if (duplicate) return json(409, { error: `Dish "${name.trim()}" already exists in the menu.` });
       const newItem = {
         id: Date.now().toString(),
         name, category,
